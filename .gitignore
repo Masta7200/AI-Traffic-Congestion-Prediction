@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment
+.env
+*.env.local
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.log
+
+# Data (raw dataset is kept; generated files are not)
+data/processed/*
+!data/processed/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

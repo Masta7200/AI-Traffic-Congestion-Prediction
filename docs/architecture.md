@@ -1,0 +1,71 @@
+# Architecture
+
+## Overview
+
+```
+ ┌──────────────────────┐     traffic_model.joblib     ┌──────────────────────────┐
+ │  Google Colab        │ ───────────────────────────▶ │  models/                 │
+ │  notebooks/          │      (download & copy)       │                          │
+ │  traffic_model.ipynb │                              └────────────┬─────────────┘
+ └──────────┬───────────┘                                           │ joblib.load
+            │ reads                                                 ▼
+ ┌──────────▼───────────┐   read_csv   ┌───────────────────────────────────────────┐
+ │ data/raw/Traffic.csv │ ───────────▶ │  FastAPI backend (backend/app)            │
+ └──────────────────────┘              │  routes → services → utils/preprocessing  │
+                                       └────────────────────┬──────────────────────┘
+                                                            │ JSON over HTTP (/api/*)
+                                       ┌────────────────────▼──────────────────────┐
+                                       │  React + Vite frontend (frontend/src)     │
+                                       │  Dashboard: form, result, stats, charts  │
+                                       └───────────────────────────────────────────┘
+```
+
+## Components
+
+### 1. Training (notebook, Google Colab)
+- Loads `Traffic.csv`, runs EDA, builds features, compares Logistic Regression,
+  Random Forest and Gradient Boosting with 5-fold stratified CV (macro-F1).
+- Retrains the best model on all data and saves a **bundle** with `joblib`:
+  `model`, `model_name`, `feature_columns`, `classes`, `metrics`,
+  `sklearn_version`, `trained_at`.
+
+### 2. Backend (FastAPI)
+| Layer | File | Responsibility |
+|---|---|---|
+| Entry point | `app/main.py` | App creation, CORS, startup loading |
+| Config | `app/config.py` | Paths & settings from `backend/.env` |
+| API | `app/api/routes.py` | HTTP endpoints, error → status codes |
+| Schemas | `app/schemas/traffic.py` | Pydantic request/response validation |
+| Services | `app/services/prediction_service.py` | Load model bundle, predict |
+| | `app/services/analytics_service.py` | Dataset statistics for charts |
+| Utils | `app/utils/preprocessing.py` | Feature engineering (shared with notebook) |
+
+The model and dataset are loaded **once** at startup. If either file is missing
+the API still starts; the affected endpoints return `503` with a clear message.
+
+### 3. Frontend (React + TypeScript + Vite)
+- `api/trafficApi.ts` – typed fetch client.
+- `pages/Dashboard.tsx` – orchestrates data loading and prediction state.
+- `components/` – `Navbar` (API/model status), `PredictionForm`, `PredictionResult`
+  (class + probability bars), `StatCard`, `TrafficChart` (Recharts).
+- In development Vite proxies `/api` to `http://localhost:8000`.
+
+## Features used by the model
+
+| Feature | Source |
+|---|---|
+| `hour`, `minute` | parsed from `Time` (`"12:00:00 AM"` format) |
+| `day_of_week` | `Day of the week` → 0 (Mon) … 6 (Sun) |
+| `is_weekend` | day_of_week ≥ 5 |
+| `is_rush_hour` | hour in 7–9 or 16–19 |
+| `CarCount`, `BikeCount`, `BusCount`, `TruckCount` | raw counts |
+| `Total` | sum of counts (recomputed, not trusted from input) |
+| `heavy_vehicle_ratio` | (Bus + Truck) / Total |
+
+Target: `Traffic Situation` ∈ {low, normal, high, heavy}.
+
+## Training/serving consistency
+The notebook's feature cell is a copy of `backend/app/utils/preprocessing.py`.
+Changing one without the other (and retraining) breaks predictions. The bundle
+stores `feature_columns` and `sklearn_version`; the API logs a warning if the
+installed scikit-learn version differs from the one used for training.
