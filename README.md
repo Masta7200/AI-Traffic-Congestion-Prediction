@@ -10,7 +10,7 @@ Predicts the traffic situation — **low, normal, high or heavy** — from the t
 ## Project structure
 
 ```
-├── data/raw/Traffic.csv          # dataset (download from Kaggle)
+├── data/raw/TrafficTwoMonth.csv  # dataset (download from Kaggle)
 ├── notebooks/traffic_model.ipynb # EDA + training (run in Colab)
 ├── models/                       # put traffic_model.joblib here
 ├── backend/app/                  # FastAPI app
@@ -22,12 +22,12 @@ Predicts the traffic situation — **low, normal, high or heavy** — from the t
 
 ### 1. Train the model (Google Colab)
 1. Upload `notebooks/traffic_model.ipynb` to Colab (File → Upload notebook).
-2. Upload `Traffic.csv` to `/content/` (or change `DATA_PATH` in the notebook).
+2. Upload `TrafficTwoMonth.csv` to Colab (or change `DATA_PATH` in the notebook).
 3. Run all cells. Note the **scikit-learn version** printed in the first cell.
 4. The last cell downloads `traffic_model.joblib` — move it into `models/`.
 
 ### 2. Add the dataset locally
-Download `Traffic.csv` from Kaggle and place it in `data/raw/` (used by the dashboard's analytics).
+Download `TrafficTwoMonth.csv` from Kaggle and place it in `data/raw/` (used by the dashboard's analytics).
 
 ### 3. Run the API
 ```bash
@@ -35,7 +35,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
-pip install scikit-learn==<version printed in Colab>
+(scikit-learn is pinned to 1.6.1, the version used in Colab)
 copy .env.example .env            # optional (macOS/Linux: cp)
 uvicorn app.main:app --reload
 ```

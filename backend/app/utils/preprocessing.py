@@ -4,7 +4,7 @@ The notebook contains an exact copy of `build_features`. If you change the
 features here, change them in notebooks/traffic_model.ipynb too and retrain,
 otherwise the API will feed the model columns it was not trained on.
 
-Raw dataset columns (Kaggle "Traffic Prediction Dataset", Traffic.csv):
+Raw dataset columns (Kaggle "Traffic Prediction Dataset", TrafficTwoMonth.csv):
     Time, Date, Day of the week, CarCount, BikeCount, BusCount, TruckCount,
     Total, Traffic Situation
 """

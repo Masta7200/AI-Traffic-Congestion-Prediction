@@ -9,7 +9,7 @@ notebook run.
   vehicle counts and time, so drivers and planners can react early.
 
 ## 2. Dataset
-- Kaggle "Traffic Prediction Dataset" — `Traffic.csv`.
+- Kaggle "Traffic Prediction Dataset" — `TrafficTwoMonth.csv` (5,952 rows, two months).
 - 15-minute observations: time, day of week, car / bike / bus / truck counts, total.
 - Target: `Traffic Situation` (4 classes).
 - Show: class distribution plot, hourly volume plot.

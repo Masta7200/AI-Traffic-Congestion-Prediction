@@ -46,7 +46,7 @@ class AnalyticsService:
     def _require(self) -> pd.DataFrame:
         if self.df is None:
             raise DatasetNotLoadedError(
-                "Dataset not loaded. Put Traffic.csv in data/raw/."
+                "Dataset not loaded. Put TrafficTwoMonth.csv in data/raw/."
             )
         return self.df
 

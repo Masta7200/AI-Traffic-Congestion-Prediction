@@ -10,7 +10,7 @@
  └──────────┬───────────┘                                           │ joblib.load
             │ reads                                                 ▼
  ┌──────────▼───────────┐   read_csv   ┌───────────────────────────────────────────┐
- │ data/raw/Traffic.csv │ ───────────▶ │  FastAPI backend (backend/app)            │
+ │ data/raw/TrafficTwoMonth.csv │ ───────────▶ │  FastAPI backend (backend/app)            │
  └──────────────────────┘              │  routes → services → utils/preprocessing  │
                                        └────────────────────┬──────────────────────┘
                                                             │ JSON over HTTP (/api/*)
@@ -23,7 +23,7 @@
 ## Components
 
 ### 1. Training (notebook, Google Colab)
-- Loads `Traffic.csv`, runs EDA, builds features, compares Logistic Regression,
+- Loads `TrafficTwoMonth.csv` (5,952 rows), runs EDA, builds features, compares Logistic Regression,
   Random Forest and Gradient Boosting with 5-fold stratified CV (macro-F1).
 - Retrains the best model on all data and saves a **bundle** with `joblib`:
   `model`, `model_name`, `feature_columns`, `classes`, `metrics`,

@@ -103,4 +103,4 @@ curl -X POST http://localhost:8000/api/predict \
 ```
 `heavy_share` is the fraction (0–1) of records labelled `heavy` on that day.
 
-Analytics endpoints return `503` if `data/raw/Traffic.csv` is missing.
+Analytics endpoints return `503` if `data/raw/TrafficTwoMonth.csv` is missing.

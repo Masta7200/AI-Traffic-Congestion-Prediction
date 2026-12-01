@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     app_name: str = "Traffic Congestion Prediction API"
     api_prefix: str = "/api"
     model_path: str = "models/traffic_model.joblib"
-    data_path: str = "data/raw/Traffic.csv"
+    data_path: str = "data/raw/TrafficTwoMonth.csv"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     model_config = SettingsConfigDict(
