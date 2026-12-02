@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { trafficApi } from "../api/trafficApi";
+import ForecastPanel from "../components/ForecastPanel";
+import ModelComparison from "../components/ModelComparison";
 import PredictionForm from "../components/PredictionForm";
 import PredictionResult from "../components/PredictionResult";
 import StatCard from "../components/StatCard";
@@ -47,12 +49,21 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard">
+      <h2 className="section-title">1 · Forecasting (15 / 30 / 60 min ahead)</h2>
+      <ForecastPanel />
+      <ModelComparison />
+
+      <h2 className="section-title">2 · Classify current conditions</h2>
+      <p className="muted section-sub">
+        Simpler model: given the vehicle counts right now, which situation is it? (99.8% accuracy because the label is
+        largely determined by the current counts.)
+      </p>
       <section className="grid grid--2">
         <PredictionForm onSubmit={handlePredict} loading={loading} />
         <PredictionResult result={result} error={predictError} />
       </section>
 
-      <h2 className="section-title">Dataset insights</h2>
+      <h2 className="section-title">3 · Dataset insights</h2>
       {analyticsError && <div className="card result--error">Analytics unavailable: {analyticsError}</div>}
 
       {summary && (

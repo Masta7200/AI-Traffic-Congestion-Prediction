@@ -104,3 +104,68 @@ curl -X POST http://localhost:8000/api/predict \
 `heavy_share` is the fraction (0–1) of records labelled `heavy` on that day.
 
 Analytics endpoints return `503` if `data/raw/TrafficTwoMonth.csv` is missing.
+
+---
+
+## Forecasting
+
+The forecasting models need recent history (lags, yesterday, last week), so the
+API **replays the dataset**: you choose a moment, it forecasts from the data
+observed up to that moment, and it also returns what actually happened.
+Days 0–6 can't be used because the first week is needed as history.
+
+### GET /forecast/info
+```json
+{
+  "loaded": true,
+  "horizons": [15, 30, 60],
+  "test_start_day": 50,
+  "days": [ { "day_index": 7, "day_name": "Tuesday", "date": 17, "is_held_out": false }, "..." ],
+  "metrics": [
+    { "horizon_minutes": 15, "model_name": "Random Forest", "accuracy": 0.6916, "f1_macro": 0.542,
+      "baseline_persistence_accuracy": 0.635, "baseline_yesterday_accuracy": 0.5775 },
+    "..."
+  ],
+  "trained_at": "2026-12-01T14:17:00+00:00"
+}
+```
+`is_held_out: true` marks the last 12 days, which the models never saw during training.
+
+### POST /forecast
+
+| Field | Type | Constraints |
+|---|---|---|
+| `day_index` | int | 7–61 |
+| `hour` | int | 0–23 |
+| `minute` | int | 0–59 (rounded down to the 15-min slot) |
+
+```json
+{ "day_index": 52, "hour": 17, "minute": 0 }
+```
+
+**Response 200** (shortened)
+```json
+{
+  "day_index": 52, "day_name": "Tuesday", "date": 31, "time": "17:00",
+  "is_held_out": true,
+  "current_situation": "heavy", "current_total": 188,
+  "history": [
+    { "step": 5049, "time": "14:15", "total": 100, "car": 60, "bike": 19, "bus": 14, "truck": 7,
+      "situation": "low", "is_future": false },
+    "..."
+  ],
+  "forecasts": [
+    { "horizon_minutes": 15, "target_time": "17:15", "predicted": "heavy", "confidence": 0.829,
+      "probabilities": { "heavy": 0.829, "high": 0.1175, "low": 0.0045, "normal": 0.049 },
+      "actual": "heavy", "correct": true, "persistence_baseline": "heavy", "model_name": "Random Forest" },
+    "..."
+  ]
+}
+```
+- `history`: the last 3 hours (`is_future: false`) plus the next hour's real readings (`is_future: true`, which the model did **not** see).
+- `actual` / `correct` are `null` when the target time is past the end of the dataset.
+- `persistence_baseline`: the naive "same as now" guess, for comparison.
+
+**Errors:** `422` invalid day/time (e.g. a day in the first week), `503` forecast models not in `models/`.
+
+`GET /health` also returns `forecast_loaded`.

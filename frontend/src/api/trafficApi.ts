@@ -1,5 +1,8 @@
 import type {
   DailyPoint,
+  ForecastInfo,
+  ForecastRequest,
+  ForecastResponse,
   HealthResponse,
   HourlyPoint,
   ModelInfo,
@@ -42,4 +45,10 @@ export const trafficApi = {
   summary: () => request<SummaryResponse>("/analytics/summary"),
   hourly: () => request<HourlyPoint[]>("/analytics/hourly"),
   daily: () => request<DailyPoint[]>("/analytics/daily"),
+  forecastInfo: () => request<ForecastInfo>("/forecast/info"),
+  forecast: (payload: ForecastRequest) =>
+    request<ForecastResponse>("/forecast", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };

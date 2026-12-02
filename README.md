@@ -1,60 +1,77 @@
 # 🚦 AI Traffic Congestion Prediction
 
-Predicts the traffic situation — **low, normal, high or heavy** — from the time of day, the day of the week and vehicle counts (cars, bikes, buses, trucks).
+Two models built on the same traffic data:
 
-- **Model training:** Google Colab notebook (scikit-learn)
+1. **Forecasting (main model):** given everything observed up to now, it predicts the traffic situation (**low, normal, high or heavy**) **15, 30 and 60 minutes ahead**. It uses lag, trend and seasonal features, a chronological train/test split, and comparisons against naive baselines.
+2. **Classifier:** labels the *current* situation from the current vehicle counts (cars, bikes, buses, trucks), time and day.
+
+- **Model training:** Google Colab notebooks (scikit-learn)
 - **API:** FastAPI
 - **UI:** React + TypeScript + Vite + Recharts
-- **Dataset:** [Traffic Prediction Dataset (Kaggle)](https://www.kaggle.com/datasets/hasibullahaman/traffic-prediction-dataset)
+- **Dataset:** [Traffic Prediction Dataset (Kaggle)](https://www.kaggle.com/datasets/hasibullahaman/traffic-prediction-dataset), `TrafficTwoMonth.csv` (62 days × 96 readings of 15 min)
+
+## Results (held-out last 12 days, never used for training)
+
+| Horizon | Forecast model | Baseline "same as now" | Baseline "same as yesterday" |
+|---|---|---|---|
+| +15 min | **69.2%** | 63.5% | 57.8% |
+| +30 min | **69.0%** | 59.5% | 57.8% |
+| +60 min | **67.9%** | 53.7% | 57.8% |
+
+The current-situation classifier reaches 99.8% accuracy, because the label is largely determined by the current counts. The forecasting task is the harder one.
 
 ## Project structure
 
 ```
-├── data/raw/TrafficTwoMonth.csv  # dataset (download from Kaggle)
-├── notebooks/traffic_model.ipynb # EDA + training (run in Colab)
-├── models/                       # put traffic_model.joblib here
-├── backend/app/                  # FastAPI app
-├── frontend/src/                 # React dashboard
-└── docs/                         # architecture, API docs, presentation outline
+├── data/raw/TrafficTwoMonth.csv     # dataset
+├── notebooks/
+│   ├── traffic_model.ipynb          # classifier: EDA + training
+│   └── traffic_forecast.ipynb       # forecasting: time-series features, baselines, training
+├── models/                          # traffic_model.joblib, forecast_models.joblib
+├── backend/app/                     # FastAPI app
+│   └── utils/forecasting.py         # forecasting features (imported by the notebook too)
+├── frontend/src/                    # React dashboard
+└── docs/                            # architecture, API docs, presentation outline
 ```
 
 ## Workflow
 
-### 1. Train the model (Google Colab)
-1. Upload `notebooks/traffic_model.ipynb` to Colab (File → Upload notebook).
-2. Upload `TrafficTwoMonth.csv` to Colab (or change `DATA_PATH` in the notebook).
-3. Run all cells. Note the **scikit-learn version** printed in the first cell.
-4. The last cell downloads `traffic_model.joblib` — move it into `models/`.
+### 1. Train the models (Google Colab)
+**Forecasting:** open `notebooks/traffic_forecast.ipynb` from GitHub in Colab (File → Open notebook → GitHub) and click **Runtime → Run all**.
+It clones this repo itself, so the dataset and feature code come along automatically.
+The last cell downloads `forecast_models.joblib`. Put it in `models/`.
 
-### 2. Add the dataset locally
-Download `TrafficTwoMonth.csv` from Kaggle and place it in `data/raw/` (used by the dashboard's analytics).
+**Classifier:** open `notebooks/traffic_model.ipynb`, upload `TrafficTwoMonth.csv`, and run all.
+The last cell downloads `traffic_model.joblib`. Put it in `models/`.
 
-### 3. Run the API
+Both notebooks print the scikit-learn version. The backend pins **1.6.1** to match Colab.
+
+### 2. Run the API
 ```bash
 cd backend
-python -m venv .venv
-.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+python -m venv .venv               # on Windows you may need: py -3.13 -m venv .venv
+.venv\Scripts\activate             # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-(scikit-learn is pinned to 1.6.1, the version used in Colab)
-copy .env.example .env            # optional (macOS/Linux: cp)
 uvicorn app.main:app --reload
 ```
-API: http://localhost:8000 — Swagger docs: http://localhost:8000/docs
+API: http://localhost:8000. Swagger docs: http://localhost:8000/docs
 
-### 4. Run the UI
+### 3. Run the UI
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:5173. The navbar shows whether the API, model and dataset are loaded.
+Open http://localhost:5173. The navbar shows whether the API, forecast models, classifier and dataset are loaded.
 
 ## API endpoints
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/health` | Status |
-| GET | `/api/model/info` | Model metadata & metrics |
-| POST | `/api/predict` | Predict traffic situation |
+| GET | `/api/forecast/info` | Available days, horizons, test metrics vs. baselines |
+| POST | `/api/forecast` | Forecast +15/+30/+60 min from a chosen moment, with the actual outcome |
+| GET | `/api/model/info` | Classifier metadata & metrics |
+| POST | `/api/predict` | Classify the current traffic situation |
 | GET | `/api/analytics/summary` | Dataset statistics |
 | GET | `/api/analytics/hourly` | Hourly averages |
 | GET | `/api/analytics/daily` | Weekday averages |
@@ -62,5 +79,5 @@ Open http://localhost:5173. The navbar shows whether the API, model and dataset 
 Full details: [docs/api_documentation.md](docs/api_documentation.md).
 
 ## Important
-The feature engineering in the notebook must stay identical to
-`backend/app/utils/preprocessing.py`. If you change features, update both and retrain.
+- Forecasting features live only in `backend/app/utils/forecasting.py`. The notebook imports this file, so after changing it, push and re-run the notebook.
+- The classifier's feature cell in `traffic_model.ipynb` is a copy of `backend/app/utils/preprocessing.py`. Keep the two identical.

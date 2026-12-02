@@ -69,3 +69,34 @@ The notebook's feature cell is a copy of `backend/app/utils/preprocessing.py`.
 Changing one without the other (and retraining) breaks predictions. The bundle
 stores `feature_columns` and `sklearn_version`; the API logs a warning if the
 installed scikit-learn version differs from the one used for training.
+
+## Forecasting (15 / 30 / 60 minutes ahead)
+
+```
+TrafficTwoMonth.csv ──▶ prepare_series ──▶ build_forecast_features ──▶ 3 models (one per horizon)
+   (62 days × 96 steps)      (step, day_index)    (lags, trends, yesterday / last week)
+```
+
+| Item | Where |
+|---|---|
+| Feature code (single source of truth) | `backend/app/utils/forecasting.py` |
+| Training notebook (clones the repo and **imports** the module above) | `notebooks/traffic_forecast.ipynb` |
+| Exported bundle | `models/forecast_models.joblib`: `models` {15, 30, 60}, `model_names`, `feature_columns`, `metrics`, `test_start_day`, `sklearn_version` |
+| Serving | `backend/app/services/forecast_service.py` → `GET /api/forecast/info`, `POST /api/forecast` |
+| UI | `frontend/src/components/ForecastPanel.tsx`, `ModelComparison.tsx` |
+
+**No look-ahead:** every feature at step *t* uses data from *t* or earlier.
+The target is the situation at *t + horizon*.
+
+**Evaluation:** time-series CV on the training period for model selection, then a
+chronological hold-out (days 50–61). The last 4 steps before the test period are purged
+from training so no training target falls inside it. Results are compared with two
+naive baselines: *persistence* (same as now) and *seasonal* (same as yesterday).
+
+**Why the exported models are trained on days 7–49 only:** the held-out days stay
+genuinely unseen, so the dashboard demo on those days shows real out-of-sample
+forecasts next to what actually happened.
+
+**Replay design:** a forecast needs history, so the API forecasts from a chosen moment
+in the dataset. In production the same service would read the latest live sensor
+readings instead.

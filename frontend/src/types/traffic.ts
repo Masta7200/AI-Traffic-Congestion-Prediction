@@ -43,6 +43,7 @@ export interface HealthResponse {
   status: string;
   model_loaded: boolean;
   dataset_loaded: boolean;
+  forecast_loaded: boolean;
 }
 
 export interface ModelInfo {
@@ -78,4 +79,73 @@ export interface DailyPoint {
   day: DayOfWeek;
   avg_total: number;
   heavy_share: number;
+}
+
+// ---------------------------------------------------------------- forecasting
+
+export interface ForecastDay {
+  day_index: number;
+  day_name: DayOfWeek;
+  date: number;
+  is_held_out: boolean;
+}
+
+export interface HorizonMetrics {
+  horizon_minutes: number;
+  model_name: string;
+  accuracy: number;
+  f1_macro: number;
+  baseline_persistence_accuracy: number;
+  baseline_yesterday_accuracy: number;
+}
+
+export interface ForecastInfo {
+  loaded: boolean;
+  horizons: number[];
+  test_start_day: number | null;
+  days: ForecastDay[];
+  metrics: HorizonMetrics[];
+  trained_at: string | null;
+}
+
+export interface ForecastRequest {
+  day_index: number;
+  hour: number;
+  minute: number;
+}
+
+export interface HistoryPoint {
+  step: number;
+  time: string;
+  total: number;
+  car: number;
+  bike: number;
+  bus: number;
+  truck: number;
+  situation: TrafficSituation;
+  is_future: boolean;
+}
+
+export interface HorizonForecast {
+  horizon_minutes: number;
+  target_time: string;
+  predicted: TrafficSituation;
+  confidence: number;
+  probabilities: Record<string, number>;
+  actual: TrafficSituation | null;
+  correct: boolean | null;
+  persistence_baseline: TrafficSituation;
+  model_name: string;
+}
+
+export interface ForecastResponse {
+  day_index: number;
+  day_name: DayOfWeek;
+  date: number;
+  time: string;
+  is_held_out: boolean;
+  current_situation: TrafficSituation;
+  current_total: number;
+  history: HistoryPoint[];
+  forecasts: HorizonForecast[];
 }

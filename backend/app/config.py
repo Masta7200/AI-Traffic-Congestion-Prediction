@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     app_name: str = "Traffic Congestion Prediction API"
     api_prefix: str = "/api"
     model_path: str = "models/traffic_model.joblib"
+    forecast_model_path: str = "models/forecast_models.joblib"
     data_path: str = "data/raw/TrafficTwoMonth.csv"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
@@ -32,6 +33,10 @@ class Settings(BaseSettings):
     @property
     def model_file(self) -> Path:
         return self._resolve(self.model_path)
+
+    @property
+    def forecast_model_file(self) -> Path:
+        return self._resolve(self.forecast_model_path)
 
     @property
     def data_file(self) -> Path:

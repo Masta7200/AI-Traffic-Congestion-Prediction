@@ -41,6 +41,7 @@ class HealthResponse(BaseModel):
     status: str
     model_loaded: bool
     dataset_loaded: bool
+    forecast_loaded: bool = False
 
 
 class VehicleTotals(BaseModel):
@@ -73,3 +74,73 @@ class DailyPoint(BaseModel):
     day: str
     avg_total: float
     heavy_share: float
+
+
+# ---------------------------------------------------------------- forecasting
+
+
+class ForecastRequest(BaseModel):
+    day_index: int = Field(..., ge=0, examples=[52], description="Day number in the dataset (0 = first day)")
+    hour: int = Field(..., ge=0, le=23, examples=[17])
+    minute: int = Field(0, ge=0, le=59, examples=[0], description="Rounded down to the 15-min slot")
+
+
+class ForecastDay(BaseModel):
+    day_index: int
+    day_name: str
+    date: int
+    is_held_out: bool
+
+
+class HorizonMetrics(BaseModel):
+    horizon_minutes: int
+    model_name: str
+    accuracy: float
+    f1_macro: float
+    baseline_persistence_accuracy: float
+    baseline_yesterday_accuracy: float
+
+
+class ForecastInfo(BaseModel):
+    loaded: bool
+    horizons: list[int] = []
+    test_start_day: int | None = None
+    days: list[ForecastDay] = []
+    metrics: list[HorizonMetrics] = []
+    trained_at: str | None = None
+
+
+class HistoryPoint(BaseModel):
+    step: int
+    time: str
+    total: int
+    car: int
+    bike: int
+    bus: int
+    truck: int
+    situation: str
+    is_future: bool
+
+
+class HorizonForecast(BaseModel):
+    horizon_minutes: int
+    target_time: str
+    predicted: str
+    confidence: float
+    probabilities: dict[str, float]
+    actual: str | None
+    correct: bool | None
+    persistence_baseline: str
+    model_name: str
+
+
+class ForecastResponse(BaseModel):
+    day_index: int
+    day_name: str
+    date: int
+    time: str
+    is_held_out: bool
+    current_situation: str
+    current_total: int
+    history: list[HistoryPoint]
+    forecasts: list[HorizonForecast]
