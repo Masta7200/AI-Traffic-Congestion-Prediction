@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     forecast_model_path: str = "models/forecast_models.joblib"
     data_path: str = "data/raw/TrafficTwoMonth.csv"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Optional regex for extra allowed origins, e.g. https://.*\.vercel\.app (Vercel preview URLs)
+    cors_origin_regex: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",

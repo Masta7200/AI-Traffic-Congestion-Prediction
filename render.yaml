@@ -1,0 +1,20 @@
+# Render Blueprint: deploys the FastAPI backend.
+# Render dashboard -> New -> Blueprint -> pick this repo.
+# Runs from the repo root (not backend/) because the API needs models/ and data/.
+services:
+  - type: web
+    name: traffic-congestion-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # Your Vercel URL, e.g. https://traffic-congestion.vercel.app (asked for when you create the Blueprint)
+      - key: CORS_ORIGINS
+        sync: false
+      # Also allow Vercel preview deployments
+      - key: CORS_ORIGIN_REGEX
+        value: https://.*\.vercel\.app

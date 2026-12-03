@@ -64,6 +64,9 @@ npm run dev
 ```
 Open http://localhost:5173. The navbar shows whether the API, forecast models, classifier and dataset are loaded.
 
+## Deployment
+API on **Render**, dashboard on **Vercel**. Step-by-step guide: [docs/deployment.md](docs/deployment.md).
+
 ## API endpoints
 | Method | Path | Description |
 |---|---|---|
