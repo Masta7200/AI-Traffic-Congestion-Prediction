@@ -13,7 +13,12 @@ import type {
 
 // Empty in dev (Vite proxies /api to FastAPI). Set VITE_API_URL for production,
 // e.g. VITE_API_URL=https://my-api.example.com
-const BASE_URL = `${import.meta.env.VITE_API_URL ?? ""}/api`;
+// Tolerates a pasted URL with a trailing "/" or "/api" and surrounding spaces.
+const API_ORIGIN = (import.meta.env.VITE_API_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "")
+  .replace(/\/api$/, "");
+const BASE_URL = `${API_ORIGIN}/api`;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
